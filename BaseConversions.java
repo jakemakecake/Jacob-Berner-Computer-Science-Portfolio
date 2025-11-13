@@ -1,101 +1,83 @@
 import java.util.Scanner;
 
-public class BaseConversions{
-    
-    public static void main(String[] args){
-        
+public class BaseConversion {
+    public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-        
-        System.out.println("Enter 1 to convert binary → decimal.");
-        System.out.println("Enter 2 to convert decimal → binary.");
-        System.out.println("Enter 3 to convert number (base 2–9) → decimal.");
-        System.out.println("Enter 4 to convert decimal → base (2–9).");
-        System.out.println("Enter 5 to convert hexadecimal → decimal.");
-        System.out.println("Enter 6 to convert decimal → hexadecimal.");
-        int choice = sc.nextInt();
-        
-        System.out.println("Enter the number to convert");
-        String num = sc.next();
-        
-        if (choice == 1){
-            System.out.println(binaryToDecimal(num));
+        String continueConversion = "yes"; // To control whether the loop continues or stops
+
+        while (continueConversion.equalsIgnoreCase("yes")) {
+            System.out.println("Enter Your Original Base");
+            int ogBase = sc.nextInt();
+            
+            if (ogBase < 2 || ogBase > 16) {
+                System.out.println("Please try again and enter a base between 2 and 16");
+                continue;
+            }
+
+            System.out.println("Enter Your Number");
+            String userNum = sc.next();  // String for accepting chars for bases > 10
+
+            // Validate the input number with the original base
+            if (!isValidInBase(userNum, ogBase)) {
+                System.out.println("Invalid number \"" + userNum + "\" for base " + ogBase);
+                continue;
+            }
+            
+            System.out.println("Enter Your New Target Base");
+            int targBase = sc.nextInt();
+            
+            if (targBase < 2 || targBase > 16) {
+                System.out.println("Please try again and enter a base between 2 and 16");
+                continue;
+            }
+
+            if (ogBase > 10) {
+                if (targBase > 10) {
+                    int decimalValue = elevenPlusToDecimal(userNum, ogBase);
+                    String result = decimalToElevenPlus(decimalValue, targBase);
+                    System.out.println("[" + userNum + "] (base [" + ogBase + "]) = [" + result + "] (base [" + targBase + "])");
+                } else {
+                    int decimalValue = elevenPlusToDecimal(userNum, ogBase);
+                    int result = decimalToAnyBase(decimalValue, targBase);
+                    System.out.println("[" + userNum + "] (base [" + ogBase + "]) = [" + result + "] (base [" + targBase + "])");
+                }
+            } else if (targBase > 10) {
+                int decimalValue = anyBaseToDecimal(userNum, ogBase);
+                String result = decimalToElevenPlus(decimalValue, targBase);
+                System.out.println("[" + userNum + "] (base [" + ogBase + "]) = [" + result + "] (base [" + targBase + "])");
+            } else {
+                int decimalValue = anyBaseToDecimal(userNum, ogBase);
+                int result = decimalToAnyBase(decimalValue, targBase);
+                System.out.println("[" + userNum + "] (base [" + ogBase + "]) = [" + result + "] (base [" + targBase + "])");
+            }
+
+            // Ask the user if they want to continue
+            System.out.println("Would you like to perform another conversion? (yes/no)");
+            continueConversion = sc.next();
         }
-        else if (choice == 2){
-            System.out.println(decimalToBinary(num));
-        }
-        else if (choice == 3){
-            System.out.println(toDecimal(num, getBase(sc)));
-        }
-        else if (choice == 4){
-            System.out.println(fromDecimal(Integer.parseInt(num), getBase(sc)));
-        }
-        else if (choice == 5){
-            System.out.println(toDecimalHex(num));
-        }
-        else if (choice == 6){
-            System.out.println(fromDecimalHex(Integer.parseInt(num)));
-        }
-        else{
-            System.out.println("Not an Option, Try Again.");
-        }
-        
-        sc.close();
+
+        System.out.println("Goodbye!");
+        sc.close(); 
     }
 
-    public static int getBase(Scanner sc){
-        System.out.println("Enter base (2–9)");
-        return sc.nextInt();
-    }
-    
-    public static int binaryToDecimal(String binary){
-        int result = 0;
-        int base = 2;
-
-        for (int i = 0; i < binary.length(); i++){
-            String d = binary.substring(i, i + 1);
-            result += Integer.parseInt(d) * Math.pow(base, binary.length() - 1 - i);
+    // Validate that every digit/letter is in og base
+    private static boolean isValidInBase(String s, int base) {
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            int d = Character.digit(c, base); 
+            if (d < 0) return false;
         }
-        return result;
-    }
-    
-    public static String decimalToBinary(String decimal){
-        int dec = Integer.parseInt(decimal);
-        String fin = "";
-        while (dec > 0){
-            fin = (dec % 2) + fin;
-            dec = dec / 2;
-        }
-        if(fin.equals("")) return "0";
-        return fin;
+        return true;
     }
 
-    public static int toDecimal(String num, int base){
-        int value = 0;
-        for(int i = 0; i < num.length(); i++){
-            int digit = Character.getNumericValue(num.charAt(i));
-            value = value * base + digit;
-        }
-        return value;
-    }
-
-    public static String fromDecimal(int decimal, int base){
-        if(decimal == 0) return "0";
-        String result = "";
-        while(decimal > 0){
-            int rem = decimal % base;
-            result = rem + result;
-            decimal /= base;
-        }
-        return result;
-    }
-
-    public static int toDecimalHex(String hex){
+    // Convert a base > 10 number (in string) to decimal
+    public static int elevenPlusToDecimal(String hex, int ogBase) {
         hex = hex.toUpperCase();
         int value = 0;
-        for(int i = 0; i < hex.length(); i++){
+        for (int i = 0; i < hex.length(); i++) {
             char c = hex.charAt(i);
             int digit;
-            switch(c){
+            switch (c) {
                 case 'A': 
                     digit = 10; 
                     break;
@@ -103,7 +85,7 @@ public class BaseConversions{
                     digit = 11; 
                     break;
                 case 'C': 
-                    digit = 12;
+                    digit = 12; 
                     break;
                 case 'D': 
                     digit = 13; 
@@ -114,22 +96,23 @@ public class BaseConversions{
                 case 'F': 
                     digit = 15; 
                     break;
-                default: 
+                default:  
                 digit = c - '0'; 
                 break;
             }
-            value = value * 16 + digit;
+            value = value * ogBase + digit;
         }
         return value;
     }
 
-    public static String fromDecimalHex(int decimal){
-        if(decimal == 0) return "0";
+    // Convert decimal to base 11-16
+    public static String decimalToElevenPlus(int decimal, int targBase) {
+        if (decimal == 0) return "0";
         String result = "";
-        while(decimal > 0){
-            int rem = decimal % 16;
+        while (decimal > 0) {
+            int remainder = decimal % targBase;
             String digit;
-            switch(rem){
+            switch (remainder) {
                 case 10: 
                     digit = "A"; 
                     break;
@@ -149,11 +132,35 @@ public class BaseConversions{
                     digit = "F"; 
                     break;
                 default: 
-                digit = Integer.toString(rem); 
+                digit = Integer.toString(remainder); 
                 break;
             }
             result = digit + result;
-            decimal /= 16;
+            decimal /= targBase;
+        }
+        return result;
+    }
+
+    // Convert any base <= 10 to decimal
+    public static int anyBaseToDecimal(String num, int base) {
+        int value = 0;
+        for (int i = 0; i < num.length(); i++) {
+            int digit = Character.getNumericValue(num.charAt(i));
+            value = value * base + digit;
+        }
+        return value;
+    }
+
+    // Convert decimal to any base <= 10
+    public static int decimalToAnyBase(int decimal, int base) {
+        if (decimal == 0) return 0;
+        int result = 0;
+        int place = 1;
+        while (decimal > 0) {
+            int remainder = decimal % base;
+            result = remainder * place + result;
+            decimal /= base;
+            place *= 10;
         }
         return result;
     }
